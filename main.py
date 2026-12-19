@@ -7,8 +7,19 @@ def main():
     parser = argparse.ArgumentParser(description="Piper Thorsten audiobook converter")
     parser.add_argument("--model", type=Path, default=Path("de_DE-thorsten-high.onnx"))
     parser.add_argument("--cuda", action="store_true")
-    parser.add_argument("--inspect", type=Path, metavar="FILE")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--inspect", type=Path, metavar="FILE")
+    mode.add_argument("--synthesize", type=Path, metavar="FILE")
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--cpu", action="store_true")
     args = parser.parse_args()
+    if args.cpu and args.cuda:
+        parser.error("--cpu and --cuda are mutually exclusive")
+    if args.synthesize:
+        from chapter_synthesis import synthesize_book
+        destination = args.output or Path("workspace") / args.synthesize.stem
+        synthesize_book(args.synthesize, destination, args.model, cuda=not args.cpu)
+        return
     if args.inspect:
         from markdown_reader import read_markdown
         try:

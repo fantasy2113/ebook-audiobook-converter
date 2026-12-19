@@ -28,3 +28,11 @@ See [DEVELOPMENT.md](DEVELOPMENT.md).
 ```
 
 Restricted format: UTF-8, YAML frontmatter with title, author, language and optional cover; ATX headings starting at level 1, no skipped levels, plain prose only. Empty parent sections are retained. No synthesis during inspection. Keep private books outside version control.
+
+## Chapter synthesis
+
+```powershell
+.\.venv\Scripts\python.exe main.py --synthesize Knabe_Vorwort.tts.md
+```
+
+CUDA is the default for chapter synthesis; use --cpu for CPU. Optional --output selects a new output directory. Chapter headings are spoken once. WAV files and chapters.json are written to workspace/<input stem> by default. Existing output directories are rejected; resume is not implemented yet. M4B assembly is not implemented yet.

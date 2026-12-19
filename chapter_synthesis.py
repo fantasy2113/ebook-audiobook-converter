@@ -4,6 +4,7 @@ import time
 import wave
 from pathlib import Path
 from markdown_reader import read_markdown
+from synthesis_settings import synthesis_config
 
 def synthesize_book(source, destination, model, cuda=True, voice=None):
     book = read_markdown(source)
@@ -20,6 +21,7 @@ def synthesize_book(source, destination, model, cuda=True, voice=None):
         raise RuntimeError("CUDA provider not active")
     print("Providers:", providers, flush=True)
     destination.mkdir(parents=True)
+    config = synthesis_config()
     entries = []
     offset = 0
     sample_rate = None
@@ -33,7 +35,7 @@ def synthesize_book(source, destination, model, cuda=True, voice=None):
         text = chapter.title + "\n\n" + chapter.text
         begin = time.perf_counter()
         with wave.open(str(temporary), "wb") as wav:
-            voice.synthesize_wav(text, wav)
+            voice.synthesize_wav(text, wav, syn_config=config)
         with wave.open(str(temporary), "rb") as wav:
             frames = wav.getnframes()
             rate = wav.getframerate()
@@ -51,7 +53,8 @@ def synthesize_book(source, destination, model, cuda=True, voice=None):
         print(f"  Audio: {frames/rate:.2f} s | Time: {elapsed:.2f} s | Speed: {frames/rate/elapsed:.2f}x", flush=True)
     elapsed = time.perf_counter() - started
     manifest = dict(metadata=book.metadata, sample_rate=sample_rate,
-                    total_samples=offset, chapters=entries, providers=providers)
+                    total_samples=offset, chapters=entries, providers=providers,
+                    synthesis_config=vars(config))
     temporary = destination / "chapters.json.part"
     temporary.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     temporary.replace(destination / "chapters.json")

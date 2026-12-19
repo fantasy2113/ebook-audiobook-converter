@@ -44,11 +44,12 @@ def main():
         import onnxruntime as ort
         ort.preload_dlls()
     from piper_tts import PiperVoice
+    from synthesis_settings import synthesis_config
     voice = PiperVoice.load(str(args.model), use_cuda=args.cuda)
     if args.cuda and "CUDAExecutionProvider" not in voice.session.get_providers():
         raise RuntimeError("CUDA provider not active")
     with wave.open("hallo_welt.wav", "wb") as wav:
-        voice.synthesize_wav("Hallo Welt!", wav)
+        voice.synthesize_wav("Hallo Welt! Das ist ein Test.", wav, syn_config=synthesis_config())
     print("hallo_welt.wav")
 
 if __name__ == "__main__":

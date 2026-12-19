@@ -14,7 +14,7 @@ py -3.13 -m venv .venv
 Open `hallo_welt.wav`. After setup, synthesis is offline.
 Optional CUDA: install a compatible onnxruntime-gpu and its CUDA/cuDNN prerequisites, then run main.py --cuda. CUDA Hello World was retested with Piper 1.9.2 and Thorsten High; the new default voice still needs a listening test.
 
-Default voice: [Thorsten Emotional Medium](https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/thorsten_emotional/medium), neutral (`speaker_id=4`). Other models keep their own default speaker; use `--model de_DE-thorsten-high.onnx` to compare with the previous voice. Both models use their own noise defaults.
+Default voice: [Thorsten Emotional Medium](https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/thorsten_emotional/medium), neutral (`speaker_id=4`). Other models keep their own default speaker; use `--model de_DE-thorsten-high.onnx` to compare with the previous voice. Emotional explicitly uses `noise_scale=0.5` and `noise_w_scale=0.333`; other models retain their own noise defaults.
 Engine: https://github.com/OHF-Voice/piper1-gpl
 
 Do not commit downloaded models, generated audio or copyrighted books.

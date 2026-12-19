@@ -2,11 +2,10 @@
 import json
 import time
 import wave
-from pathlib import Path
 from markdown_reader import read_markdown
-from synthesis_settings import synthesis_config
+from synthesis_settings import VOICE_MODEL, synthesis_config
 
-def synthesize_book(source, destination, model, cuda=True, voice=None):
+def synthesize_book(source, destination, cuda=True, voice=None):
     book = read_markdown(source)
     if destination.exists():
         raise ValueError(f"Output directory already exists: {destination}")
@@ -15,13 +14,13 @@ def synthesize_book(source, destination, model, cuda=True, voice=None):
             import onnxruntime as ort
             ort.preload_dlls()
         from piper_tts import PiperVoice
-        voice = PiperVoice.load(str(model), use_cuda=cuda)
+        voice = PiperVoice.load(str(VOICE_MODEL), use_cuda=cuda)
     providers = voice.session.get_providers()
     if cuda and "CUDAExecutionProvider" not in providers:
         raise RuntimeError("CUDA provider not active")
     print("Providers:", providers, flush=True)
     destination.mkdir(parents=True)
-    config = synthesis_config(model)
+    config = synthesis_config()
     entries = []
     offset = 0
     sample_rate = None
@@ -54,7 +53,7 @@ def synthesize_book(source, destination, model, cuda=True, voice=None):
     elapsed = time.perf_counter() - started
     manifest = dict(metadata=book.metadata, sample_rate=sample_rate,
                     total_samples=offset, chapters=entries, providers=providers,
-                    model=Path(model).name, synthesis_config=vars(config))
+                    model=VOICE_MODEL.name, synthesis_config=vars(config))
     temporary = destination / "chapters.json.part"
     temporary.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     temporary.replace(destination / "chapters.json")

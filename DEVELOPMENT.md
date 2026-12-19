@@ -2,6 +2,56 @@
 
 ## Current continuation checkpoint
 
+- Repository: fantasy2113/ebook-audiobook-converter; working branch dev. Implementation and last owner-tested revision: 8ffb86b0ca15badcbf8a80ef40a20f12dc27db12. Derive live HEAD from Git; this documentation-only batch does not change runtime code. Local owner working tree not inspected.
+- Goal: reliable offline German nonfiction audiobook conversion from externally prepared Markdown to one M4B with embedded chapters, original ebook cover and metadata, followed by independent Verify. See [scope](#scope-and-decisions).
+- Implemented: Markdown inspection, serial chapter WAV synthesis with persistent Piper model (CUDA default, CPU option), sample timeline, FFmpeg M4B writer with pre-publication FFprobe checks, German audio stream language deu. No integrated pipeline, resume or independent Verify yet. AI rules file epub2tts_md.yaml not yet present.
+- Evidence: owner ran five unit tests successfully (0.151 s) and created playable two-chapter M4B, 1481.22 s, 13.34 MB; FFprobe reported deu. Reference GPU RTX 3050 6 GB; real text synthesis 21.19x, synthetic CUDA median 29.47x. No packaged build or release; no full product acceptance. See [evidence](#reconstructed-history-and-evidence).
+- Acceptance gaps: original ebook cover practical test and identity verification, Voice Android explicit chapter navigation and metadata import, independent Verify, resume, end-to-end performance and long-book stability, text fidelity/listening. No claim that technical checks prove speech fidelity.
+- Next concrete action: owner-side cover test using existing privately prepared Erebus Markdown and extracted ebook cover. First inspect metadata and paths; synthesize to a new workspace, assemble with explicit --cover, inspect attached picture and metadata, compare extracted cover and test in Voice. Success: original image embedded, all chapter titles/order/positions and metadata correct, playable file. Long synthesis requires owner execution or explicit available runtime; no code change or external build needed to start. Record results before choosing next implementation batch.
+- Pending external operations: none initiated or known running. No merge/release/build-dispatch approval; no outstanding one-time approval. No CI workflow in inspected dev tree; Actions API listing unavailable, so remote event policy not independently confirmed. Enforce log-only exclusion before adding CI.
+- Manifest v1.7 reactivated by owner on 2026-12-19. Historical pause ended. Independent cold-start test not run (no fresh reader available); self-review only. See [adoption](#manifest-reactivation).
+
+## Scope and decisions
+
+- Public GPL-licensed repository; own Python implementation, no fork of other audiobook generators. Console only, no GUI/web, no Android converter or live TTS. Windows desktop NVIDIA CUDA preferred, CPU alternative. No cloud/AI dependency at runtime.
+- Workflow: original EPUB -> external AI using versioned epub2tts_md.yaml -> UTF-8 .tts.md and extracted original EPUB cover -> Python/Piper -> M4B -> independent Verify. Earlier TXT/TTS EPUB intermediate and EPUB parser proposals superseded. AI rules file remains to be authored. Preserve preface, introduction, main text and conclusion, chapter hierarchy/order; omit spoken TOC, footnotes/endnotes, citations, bibliography, index, imprint and ads. No summarization, paraphrase or invented text; speech normalization must preserve meaning. Tables and ambiguous content need explicit policy. Original ebook unchanged. Never use commercial audiobook cover, internet replacement or generated cover.
+- Native German voice mandatory; Piper Thorsten chosen by owner. Thorsten High currently tested; exact model licensing and distribution review pending. VoicedByMe rejected after owner heard American accents. F5-TTS and other engines deferred. QuickPiperAudiobook reference only. Upstream https://github.com/OHF-Voice/piper1-gpl ; model https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/thorsten/high .
+- Embedded chapter marks highest priority: all included headings, original labels/order and sample-derived offsets; actual Voice Android import/navigation and metadata mandatory. Player https://github.com/PaulWoitaschek/Voice . AAC-LC mono 64 kbit/s target, native rate. 20x speed optimization goal, not final hard gate; quality/fidelity first.
+- Current modules main.py, markdown_reader.py, chapter_synthesis.py, m4b_writer.py. YAML frontmatter title/author/language and optional cover; ATX headings start level 1, no skipped levels, plain prose. Empty parents retained; headings spoken once (implementation choice, not separate owner approval). Serial WAVs and chapters.json; existing output rejected. Writer validates WAV timeline, concatenates temporary PCM, encodes, probes chapter names/count/timestamps within 2 ms, audio format/language and attached-picture presence, then publishes. Cover explicitly supplied; identity and full decode not independently verified. Planned source/model/config fingerprints, resume, atomic verified publication, batch CLI/config and independent verification; not implemented. No parallelization or TensorRT optimization currently needed.
+- Independent Verify should compare prepared input/ordered segments, completeness/no duplicates, full decode, chapter names/positions, metadata and original cover identity; separate original-to-prepared fidelity and listening checks. Do not publish private test inputs, images or audio.
+
+## Reconstructed history and evidence
+
+All entries below dated 2026-12-19. Git revisions checked against actual dev history. Runtime evidence is owner-reported console output, not a new independent execution. Private fixtures are available from owner, not required to understand this handoff.
+
+### Initial demo and environment
+- 7858845e2951d144c4b1a0c2c25f18da8d63e24b: Hello World, Piper 1.3.0, model de_DE-thorsten-high. Owner successfully ran CPU and CUDA WAV synthesis. Python 3.11 unavailable; owner chose Python 3.13.15.
+- Windows, RTX 3050 6 GB, driver 621.47, CUDA driver 13.5, runtime 13.5.76, cuDNN 9.29.0.40, ONNX Runtime GPU 1.32.0, NumPy 2.5.5, GPU power limit 70 W. Install requirements in venv, download model via python -m piper.download_voices de_DE-thorsten-high; replace CPU onnxruntime with onnxruntime-gpu[cuda,cudnn]==1.32.0. Preload DLLs before loading voice. Session providers CUDAExecutionProvider and CPUExecutionProvider; 28 memcpy nodes and some CPU nodes warnings nonfatal. Provider presence does not prove all operations on GPU.
+- Manifest temporarily suspended by owner during rapid prototyping; now reactivated.
+
+### Performance benchmark
+- Same repeated German text, one warmup, five serial runs per provider, in-memory WAV, model load separate. CPU load 0.522 s, speeds 6.56/7.21/6.78/6.70/7.99x, median 6.78x. CUDA load 0.985 s, speeds 29.47/29.28/29.79/30.69/28.64x, median 29.47x; 4.35x CPU speedup. Audio durations vary slightly. No encoding/Verify/thermal or full-book measurements.
+
+### Markdown parser
+- 8a71b1dd6ae5cdb91ee4958063882903a4edf39b: restricted Markdown reader, PyYAML, inspection command, tests. Private Knabe preface fixture: 2 chapters, 2969 + 926 = 3895 words, language de-DE. Owner 3/3 tests passed in 0.037 s. Original PDF pages 1–8 included, 9–10 notes excluded; fidelity not independently checked. No cover for this fixture.
+- Private Erebus fixture prepared from EPUB with extracted ebook cover, reported 21 chapters and about 96350 words; counts and text fidelity not independently verified.
+
+### Chapter synthesis
+- 4494ec62f7415189e67ec082de31f59bb2175327: serial synthesis, sample timeline, CUDA default. Owner Knabe test: chapter 1 1138.81 s audio / 53.54 s wall / 21.27x; chapter 2 342.41 s / 16.35 s / 20.94x. Total 1481.22 s / 69.90 s / 21.19x. Model load excluded. No end-to-end measurement or independent acoustic inspection.
+
+### M4B and language
+- 947c88186e07b14d0fba285f9e6abb6678e1a5f2: M4B writer; owner FFmpeg/FFprobe 9.0.2-full_build-www.gyan.dev. Knabe 22050 Hz, total 32660992 samples; chapter boundaries 0, 25110784, 32660992. Owner confirmed file works; 5/5 tests in 0.135 s. Initial audio language needed correction. Prior independent decode claim lacks retained evidence; do not treat as verified.
+- 8ffb86b0ca15badcbf8a80ef40a20f12dc27db12: normalize German language to ISO 639-2 deu on audio stream, validate via FFprobe; currently rejects non-German language. Owner generated v2, 2 chapters, 1481.22 s, 13.34 MB; explicit FFprobe stream language deu, playback confirmed, 5/5 tests in 0.151 s. Voice chapter navigation not explicitly confirmed.
+
+## Manifest reactivation
+
+Owner requested setup using project, chat and external memory. Read actual dev HEAD, Git history, tree, AGENTS, old log, README, main.py and writer, current manifest v1.7 (README blob 244f6f29b6747246a19c351f841e4ddc681eb237) and external project record. Reconciled stale historical proposals against implemented code and latest owner evidence. No runtime changes. README stale milestone and assembly statement corrected. No workflow files in dev tree; remote workflow listing request rejected by connector, actual other-branch policy not verified. No build triggered intentionally.
+Self-review: repository/revision, scope, implementation/evidence, gaps, next action all recorded; unique checkpoint at top, historical details separated. Independent cold-start five criteria and retrieval efficiency: not run, no independent reader available. Repeat with fresh session using only repo/branch entry point, read-only, before claiming handoff validation. Cadence in AGENTS.md. No pending external operations or action-specific approvals identified.
+
+## Historical initial log (superseded)
+
+### Historical initial checkpoint (superseded)
+
 - Repository: fantasy2113/ebook-audiobook-converter, dev. Initial baseline e5ed6e03e6d880b4c98ce40a1d2ac899bcb58374; derive current head from Git.
 - Goal: minimal offline German Piper Thorsten Hello World WAV demo.
 - Implementation: main.py, pinned Piper dependency and setup instructions in this batch. CPU default for smoke test, optional CUDA. High voice variant selected for demo, not yet accepted.
@@ -10,6 +60,7 @@
 - Pending external operations: none initiated. No merge or release authorized.
 - Next: install dependencies and voice on Windows, run demo, confirm nonempty playable WAV saying Hallo Welt in Thorsten voice; then test CUDA separately and record timings and environment.
 
-## Initial demo (2026-12-19)
+### Initial demo (2026-12-19)
 
 Owner requested Hello World on dev. Initial tree contained README, GPL license and gitignore only. Adopted manifest v1.7 and created minimal Python entry point using PiperVoice. Model is downloaded separately. No copyrighted input committed. Runtime checks and independent handoff test remain outstanding. No CI added; log-only build policy must be enforced if CI is introduced.
+

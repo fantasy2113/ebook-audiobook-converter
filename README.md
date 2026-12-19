@@ -1,6 +1,6 @@
 # ebook-audiobook-converter
 
-Offline Markdown-to-audiobook converter (planned). Current milestone: Piper Thorsten Hello World.
+Offline German Markdown-to-M4B audiobook converter using Piper Thorsten. Prototype: chapter synthesis and M4B assembly tested on Windows; full acceptance pending.
 
 ## Demo (Windows PowerShell, Python 3.13.15)
 
@@ -35,7 +35,7 @@ Restricted format: UTF-8, YAML frontmatter with title, author, language and opti
 .\.venv\Scripts\python.exe main.py --synthesize Knabe_Vorwort.tts.md
 ```
 
-CUDA is the default for chapter synthesis; use --cpu for CPU. Optional --output selects a new output directory. Chapter headings are spoken once. WAV files and chapters.json are written to workspace/<input stem> by default. Existing output directories are rejected; resume is not implemented yet. M4B assembly is not implemented yet.
+CUDA is the default for chapter synthesis; use --cpu for CPU. Optional --output selects a new output directory. Chapter headings are spoken once. WAV files and chapters.json are written to workspace/<input stem> by default. Existing output directories are rejected; resume is not implemented yet.
 
 ## M4B assembly
 
@@ -45,4 +45,4 @@ Install FFmpeg and FFprobe on PATH. No additional Python dependencies.
 .\.venv\Scripts\python.exe main.py --m4b workspace/Knabe_Vorwort.tts
 ```
 
-Default output: output/Knabe_Vorwort.m4b. Optional --output FILE.m4b and --cover ORIGINAL.jpg (JPEG or PNG). AAC-LC mono 64 kbit/s, native sample rate. All chapter titles and sample-derived timestamps are embedded and checked using FFprobe before publication. MP4 chapter timestamps may be rounded to milliseconds. Existing output is rejected. Temporary raw PCM requires disk space approximately equal to the combined WAV data. Full independent Verify and Voice acceptance remain pending.
+Default output: output/Knabe_Vorwort.m4b. Optional --output FILE.m4b and --cover ORIGINAL.jpg (JPEG or PNG). AAC-LC mono 64 kbit/s, native sample rate. All chapter titles and sample-derived timestamps are embedded and checked using FFprobe before publication. MP4 chapter timestamps may be rounded to milliseconds. Existing output is rejected. Temporary raw PCM requires disk space approximately equal to the combined WAV data. German audio stream language is set to deu. Full independent Verify and Voice acceptance remain pending.

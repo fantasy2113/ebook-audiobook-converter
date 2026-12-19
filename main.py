@@ -10,11 +10,18 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--inspect", type=Path, metavar="FILE")
     mode.add_argument("--synthesize", type=Path, metavar="FILE")
+    mode.add_argument("--m4b", type=Path, metavar="WORKSPACE")
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--cover", type=Path)
     parser.add_argument("--cpu", action="store_true")
     args = parser.parse_args()
     if args.cpu and args.cuda:
         parser.error("--cpu and --cuda are mutually exclusive")
+    if args.m4b:
+        from m4b_writer import write_m4b
+        output = args.output or Path("output") / (args.m4b.name.removesuffix(".tts") + ".m4b")
+        write_m4b(args.m4b, output, args.cover)
+        return
     if args.synthesize:
         from chapter_synthesis import synthesize_book
         destination = args.output or Path("workspace") / args.synthesize.stem

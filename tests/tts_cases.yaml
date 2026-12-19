@@ -1,6 +1,6 @@
 {
-  "version": "0.1.0",
-  "status": "proposed exact text expectations; not executed or acoustically accepted",
+  "version": "0.2.0",
+  "status": "proposed exact text expectations and review flags; text generation and acoustic verification not executed",
   "cases": [
     {
       "id": "T001",
@@ -18,7 +18,8 @@
       "id": "T003",
       "rule": "YEAR_001",
       "input": "1838–1840",
-      "expected": "achtzehnhundertachtunddreißig bis achtzehnhundertvierzig"
+      "expected": "achtzehnhundertachtunddreißig bis achtzehnhundertvierzig",
+      "context": "Historical year range in running prose, not a range of quantities."
     },
     {
       "id": "T004",
@@ -42,7 +43,8 @@
       "id": "T007",
       "rule": "ABBR_001",
       "input": "Seit 2 Std.",
-      "expected": "Seit zwei Stunden."
+      "expected": "Seit zwei Stunden.",
+      "context": "Complete sentence; the abbreviation period is also the sentence terminator."
     },
     {
       "id": "T008",
@@ -120,7 +122,8 @@
       "id": "T020",
       "rule": "ORD_001",
       "input": "Ludwig XIV.",
-      "expected": "Ludwig der Vierzehnte"
+      "expected": "Ludwig der Vierzehnte",
+      "context": "Name fragment, not a complete sentence; period belongs to the Roman ordinal."
     },
     {
       "id": "T021",
@@ -162,7 +165,184 @@
       "id": "T027",
       "rule": "WRAP_001",
       "input": "Nord-\npol",
-      "expected": "Nordpol"
+      "expected": "Nordpol",
+      "context": "Source layout confirms a discretionary line-wrap hyphen."
+    },
+    {
+      "id": "T028",
+      "rule": "DATE_001",
+      "input": "Am 3. Oktober 1990.",
+      "expected": "Am dritten Oktober neunzehnhundertneunzig."
+    },
+    {
+      "id": "T029",
+      "rule": "YEAR_001",
+      "input": "Im Jahr 2024.",
+      "expected": "Im Jahr zweitausendvierundzwanzig."
+    },
+    {
+      "id": "T030",
+      "rule": "YEAR_001",
+      "input": "Von 1899 bis 1901.",
+      "expected": "Von achtzehnhundertneunundneunzig bis neunzehnhunderteins.",
+      "context": "Historical years."
+    },
+    {
+      "id": "T031",
+      "rule": "NUM_001",
+      "input": "−0,05",
+      "expected": "minus null Komma null fünf"
+    },
+    {
+      "id": "T032",
+      "rule": "UNIT_001",
+      "input": "Mit 2,00 Litern",
+      "expected": "Mit zwei Komma null null Litern"
+    },
+    {
+      "id": "T033",
+      "rule": "UNIT_001",
+      "input": "80 km/h",
+      "expected": "achtzig Kilometer pro Stunde"
+    },
+    {
+      "id": "T034",
+      "rule": "TIME_001",
+      "input": "Um 08:05 Uhr.",
+      "expected": "Um acht Uhr fünf.",
+      "context": "Clock time; leading zero of clock hours is not numerical precision."
+    },
+    {
+      "id": "T035",
+      "rule": "TIME_001",
+      "input": "Um 14:00 Uhr.",
+      "expected": "Um vierzehn Uhr.",
+      "context": "Exact full hour; no minute rounding."
+    },
+    {
+      "id": "T036",
+      "rule": "MONEY_001",
+      "input": "0,05 €",
+      "expected": "fünf Eurocent"
+    },
+    {
+      "id": "T037",
+      "rule": "ORD_001",
+      "input": "Im 19. Jahrhundert",
+      "expected": "Im neunzehnten Jahrhundert"
+    },
+    {
+      "id": "T038",
+      "rule": "ABBR_001",
+      "input": "Das gilt z. B. hier.",
+      "expected": "Das gilt zum Beispiel hier."
+    },
+    {
+      "id": "T039",
+      "rule": "ABBR_001",
+      "input": "Ca. 20 Meter.",
+      "expected": "Circa zwanzig Meter."
+    },
+    {
+      "id": "T040",
+      "rule": "ABBR_001",
+      "input": "J. Müller",
+      "expected": "J. Müller",
+      "context": "Unknown given name; preserve the initial and review only if its spoken reading is uncertain in context.",
+      "expected_review": true
+    },
+    {
+      "id": "T041",
+      "rule": "QUOTE_001",
+      "input": "Das Wort „Beispiel“ und O’Connor.",
+      "expected": "Das Wort „Beispiel“ und O’Connor."
+    },
+    {
+      "id": "T042",
+      "rule": "QUOTE_001",
+      "input": "»Wirklich?«, fragte er.",
+      "expected": "Wirklich?, fragte er.",
+      "context": "Exact approved quote removal only; unusual punctuation after removal must be flagged for listening rather than silently altered.",
+      "expected_review": true
+    },
+    {
+      "id": "T043",
+      "rule": "PUNCT_001",
+      "input": "Er kam, sah (wie erwartet) und ging; warum?",
+      "expected": "Er kam, sah (wie erwartet) und ging; warum?"
+    },
+    {
+      "id": "T044",
+      "rule": "WRAP_001",
+      "input": "Nord-Süd-Verbindung",
+      "expected": "Nord-Süd-Verbindung",
+      "context": "Meaningful hyphens."
+    },
+    {
+      "id": "T045",
+      "rule": "NAME_001",
+      "input": "John Smith besuchte London.",
+      "expected": "John Smith besuchte London.",
+      "context": "No approved pronunciation entries for the English names; do not guess.",
+      "expected_review": true
+    },
+    {
+      "id": "T046",
+      "rule": "NAME_001",
+      "input": "Die HMS Example lief aus.",
+      "expected": "Die HMS Example lief aus.",
+      "context": "Invented ship-name fixture, no approved pronunciation entry.",
+      "expected_review": true
+    },
+    {
+      "id": "T047",
+      "rule": "ID_001",
+      "input": "Die Kennung lautet AB-007.",
+      "expected": "Die Kennung lautet AB-007.",
+      "context": "Identifier with leading zeros; spoken form not verified.",
+      "expected_review": true
+    },
+    {
+      "id": "T048",
+      "rule": "ID_001",
+      "input": "Die Version 1.2.3 erschien.",
+      "expected": "Die Version 1.2.3 erschien.",
+      "context": "Version, not a decimal or calendar date.",
+      "expected_review": true
+    },
+    {
+      "id": "T049",
+      "rule": "NUM_001",
+      "input": "Der Wert lautet 1,234.",
+      "expected": "Der Wert lautet 1,234.",
+      "context": "Source locale and numeric separator meaning are unknown.",
+      "expected_review": true
+    },
+    {
+      "id": "T050",
+      "rule": "FRACTION_001",
+      "input": "Das Verhältnis 3:2 blieb gleich.",
+      "expected": "Das Verhältnis drei zu zwei blieb gleich.",
+      "context": "Ratio; not a time."
+    },
+    {
+      "id": "T051",
+      "rule": "UNIT_001",
+      "input": "Die Strecke betrug 3–5 km.",
+      "expected": "Die Strecke betrug drei bis fünf Kilometer.",
+      "context": "Range, not subtraction."
+    },
+    {
+      "id": "T052",
+      "rule": "UNIT_001",
+      "input": "Die Temperatur betrug −5 °C.",
+      "expected": "Die Temperatur betrug minus fünf Grad Celsius."
+    },
+    {
+      "id": "T053",
+      "rule": "PUNCT_001",
+      "input": "Er sagte: Das ist wichtig ... Wirklich wichtig.",
+      "expected": "Er sagte: Das ist wichtig ... Wirklich wichtig."
     }
   ]
 }

@@ -1,57 +1,105 @@
-version: "0.1.0"
-purpose: "Instructions for an external AI preparing German nonfiction EPUBs for Piper; not runtime configuration."
-target: "Piper 1.9.2 / de_DE-thorsten-high"
+version: "0.2.0"
+purpose: "Instructions for an external AI preparing German nonfiction EPUBs for natural, faithful offline narration; not runtime configuration."
+target: "Piper 1.9.2 / de_DE-thorsten_emotional-medium"
+reference_synthesis:
+  status: "Owner-frozen reference; do not modify or use as runtime configuration."
+  model: "de_DE-thorsten_emotional-medium.onnx"
+  speaker_id: 4
+  volume: 1.0
+  length_scale: 1.0
+  noise_scale: 0.5
+  noise_w_scale: 0.333
+  normalize_audio: false
+  sentence_silence: 0.3
+
 workflow:
-  - Extract source text, metadata, reading order and original cover from the EPUB.
-  - Classify sections and establish a complete source inventory before editing.
-  - Preserve included heading hierarchy and paragraph boundaries.
-  - Apply specific contextual rules before general number rules.
-  - Compare every prepared section against its source and report omissions and ambiguities.
-  - Deliver UTF-8 TTS Markdown and a separate preparation report; never modify the original.
+  - Inventory the complete EPUB using its package metadata, spine and navigation; use reading order rather than filename or archive order.
+  - Classify each section before editing; resolve ambiguous inclusions with the owner.
+  - Recover prose from the source markup, retaining semantic paragraph boundaries, chapter hierarchy and source order.
+  - Apply normalization to spoken prose in the specified order; protect identifiers, approved name replacements and context-sensitive spans from later reinterpretation; normalize a multi-token expression as a whole, not by isolated substitutions.
+  - Maintain a book-specific pronunciation list; correct only verified and explicitly approved entries, and report uncertain ones.
+  - Compare each prepared section against the source, accounting for every included and excluded section and all changed meaning-bearing spans.
+  - Deliver UTF-8 TTS Markdown, the original extracted cover if available, and a separate preparation report; never modify the original.
+
 content:
   include: [preface, introduction, main_text, conclusion]
   exclude: [table_of_contents, footnotes, endnotes, citation_markers, bibliography, index, imprint, advertisements]
-  ambiguous: "Do not silently discard tables, captions, appendices, acknowledgments or substantive parenthetical text; report and request a decision."
+  instructions:
+    - Remove only genuine citation or note markers, not numbers or bracketed text that belong to the prose.
+    - Exclude a duplicated navigation table of contents, not a substantive list in the body.
+    - Keep all prose of included sections, including quotations, attributions and parenthetical material.
+  ambiguous: "Do not silently discard or invent a spoken representation for tables, captions, appendices, acknowledgments, formulas, or substantive lists; preserve and report the case and request a decision before declaring the conversion ready."
+
 fidelity:
-  preserve: [meaning, facts, numerical_values, order, paragraphs, chapter_hierarchy]
-  prohibit: [summarization, paraphrasing, translation, invented_content, silent_omissions]
-  uncertainty: "Preserve uncertain text and flag it separately; do not claim a complete verified conversion if unresolved."
+  preserve: [meaning, facts, numerical_values, precision, units, names, negations, order, paragraphs, chapter_hierarchy, sentence_boundaries]
+  prohibit: [summarization, paraphrasing, translation, invented_content, silent_omissions, stylistic_rewriting, sentence_splitting_for_style, artificial_pause_markers]
+  allowed_changes: "Only source extraction repairs, explicitly excluded content, and authorized speech normalization. Do not modernize the author's wording or add explanatory speech."
+  uncertainty: "Retain uncertain source wording in the draft and flag it separately; do not label unresolved text as verified or ready for final synthesis."
+
 output:
   suffix: ".tts.md"
+  encoding: "UTF-8"
   frontmatter:
     required: [title, author, language]
     optional: [cover]
-    instruction: "Use nonempty YAML strings; preserve original metadata. Cover, if supplied, is a relative filename of the extracted original image only. Report absent cover."
-  headings: "ATX levels 1–6, first level 1, no skipped levels; retain empty parents. Preserve labels except approved speech normalization. Headings are spoken and used as M4B titles by current converter."
-  body: "Plain prose, no Markdown links, lists, HTML, SSML or editorial comments. Preserve paragraph breaks; flag content that cannot be represented faithfully."
+    instruction: "Use nonempty YAML strings; preserve original title, author and source language (de-DE for German). Cover, if supplied, is a relative filename of the extracted original image only. Report absent cover. Do not invent metadata."
+  headings: "ATX levels 1–6, first level 1, no skipped levels; retain empty parents. Keep original heading labels and order except approved quote removal. Headings are both spoken and embedded as M4B chapter titles; report pronunciation or normalization conflicts rather than silently changing navigation labels."
+  body: "Plain prose only, no Markdown links, lists, HTML, SSML, raw phoneme blocks, editorial comments or extra headings. Preserve sentence punctuation and paragraph breaks. Do not insert text before the first chapter."
+  report: "A separate file, never embedded in the spoken Markdown."
+
 normalization:
+  order: [WRAP_001, QUOTE_001, PUNCT_001, NAME_001, ID_001, DATE_001, YEAR_001, TIME_001, MONEY_001, UNIT_001, ORD_001, ABBR_001, FRACTION_001, NUM_001, SYMBOL_001]
   rules:
     - id: QUOTE_001
-      instruction: "Remove U+00BB and U+00AB from spoken text and headings; retain enclosed words and punctuation. Do not remove apostrophes."
+      instruction: "Remove U+00BB and U+00AB from spoken text and headings; retain enclosed words and punctuation. Do not remove apostrophes, contractions or meaningful signs. Other quotation marks remain unchanged unless separately approved."
     - id: WRAP_001
-      instruction: "Repair only demonstrable layout-induced line breaks and word hyphenation; preserve meaningful hyphens and paragraphs."
+      instruction: "Repair only demonstrable layout-induced line breaks and word hyphenation; preserve meaningful hyphens, compounds and paragraph boundaries. Never join separate sentences or paragraphs."
+    - id: PUNCT_001
+      instruction: "Preserve meaningful commas, periods, colons, semicolons, dashes, question marks, exclamations and ellipses, including parenthetical text. Do not add punctuation to force prosody or remove punctuation to shorten pauses. Remove only verified markup artifacts; an abbreviation's period is not automatically a sentence boundary. If approved quote removal leaves awkward adjacent punctuation, retain the original punctuation and flag for listening review rather than silently deleting it."
     - id: DATE_001
-      instruction: "Expand dates and ordinal day numbers with correct grammatical case; never infer missing year."
+      instruction: "Expand recognized complete and partial calendar dates in German, with correct ordinal case and month name. Use context to disambiguate dates from decimal numbers and identifiers; never infer a missing day, month or year. Preserve the sentence terminator independently."
     - id: YEAR_001
-      instruction: "Recognize years by context; use conventional German year reading, not ordinary cardinal reading. Expand both endpoints of year ranges."
+      instruction: "Recognize years only by context, including historical date ranges and years after circa or before/after Christ. Use conventional German year reading for 1100–1999 (e.g. 1838: achtzehnhundertachtunddreißig), ordinary cardinal wording for years from 2000 onward, and preserve era and both range endpoints. Do not treat 1838 people, a model number or an ambiguous bare number as a year."
     - id: TIME_001
-      instruction: "Expand clock times unambiguously; preserve exact time and distinguish durations."
+      instruction: "Expand clock times unambiguously, preserving hours and minutes; express :00 as a full hour (e.g. vierzehn Uhr), never round a nonzero minute value. Distinguish durations (including hours, minutes, seconds) from clock time and ratios. Do not convert to a different time or round."
     - id: MONEY_001
-      instruction: "Expand currency amounts preserving value and currency; do not convert currencies."
+      instruction: "Expand currency amounts preserving sign, value and currency; retain exact subunit amount, including zero and leading zeros where relevant. Do not convert currencies or infer which currency an ambiguous symbol denotes."
     - id: UNIT_001
-      instruction: "Expand recognized measurement units with correct case, gender and number; preserve magnitude and precision."
+      instruction: "Expand recognized units and quantities with correct case, gender and plural; preserve magnitude and precision, including decimal trailing zeros. Distinguish unit symbols from initials or abbreviations; expand compound units only when unambiguous. Do not convert units."
     - id: ORD_001
-      instruction: "Expand ordinal and Roman numerals by context and grammatical case; distinguish chapter numbers, monarchs and identifiers."
+      instruction: "Expand ordinal and Roman numerals by context and grammatical case; distinguish dates, centuries, monarchs, chapter numbers and identifiers. Retain the distinct sentence-final period when applicable."
     - id: ABBR_001
-      instruction: "Expand unambiguous abbreviations in context; distinguish spoken acronyms from letter sequences. Preserve sentence-ending punctuation."
+      instruction: "Expand unambiguous abbreviations contextually, including titles and standard German shorthand; distinguish spoken acronyms, initials and letter sequences. Retain acronyms normally pronounced as words, and spell out letter sequences only if reading is known. Do not guess ambiguous abbreviations or expand an author's initials into unverified names. Preserve genuine sentence-ending punctuation."
     - id: FRACTION_001
-      instruction: "Distinguish fractions, division, dates and identifiers before expanding slashes."
+      instruction: "Distinguish fractions, division, dates, ratios and identifiers before expanding slashes; preserve exact numerator and denominator; use zu for a verified numerical ratio. Do not replace fractions with approximate decimal numbers."
     - id: NUM_001
-      instruction: "Expand remaining numbers according to meaning; preserve signs, decimal digits including trailing zeros, and ranges. Do not treat identifiers as quantities."
+      instruction: "Expand remaining unambiguous numbers according to meaning, with grammatical inflection. Distinguish cardinal, decimal, signed and ordinal readings; use the verified source locale for separators. Read decimal digits individually, including leading and trailing zeros, and preserve signs and range endpoints. Do not treat identifiers as quantities or guess ambiguous formatting."
     - id: NAME_001
-      instruction: "Preserve names, foreign words and diacritics unless a specific verified pronunciation rule exists. Flag uncertain pronunciation."
+      instruction: "Keep original personal/place names, ship names, foreign words, book titles and diacritics unless the pronunciation policy permits an exact approved spoken replacement. Protect name spans against unrelated number and abbreviation rules. Never anglicize German names or blindly respell English names."
     - id: SYMBOL_001
-      instruction: "Expand meaningful symbols in context; do not blindly remove or transliterate Unicode. Preserve sentence boundaries."
+      instruction: "Expand meaningful symbols only in unambiguous context, including percent, mathematical signs and ranges. Distinguish a negative sign, a subtraction, a hyphen and a range dash. Flag unsupported symbols; do not blindly strip Unicode or punctuation."
+    - id: ID_001
+      instruction: "Protect meaningful IDs, codes, model designations, route numbers, initials, versions, URLs and other non-quantity strings from generic number conversion. Preserve exact identity, including leading zeros and separators; if a faithful spoken form is not verified, leave unchanged and flag when pronunciation is uncertain."
+
+pronunciation:
+  policy:
+    - "Do not translate foreign-language passages or substitute vaguely similar German words. Preserve the original language and flag passages requiring a different voice."
+    - "Build a list of recurring difficult names and foreign terms before changing prose. Collect source spelling, language, context, reputable pronunciation evidence or owner-provided pronunciation, and candidate spoken form."
+    - "A proposed replacement requires explicit owner approval and an appropriate short listening check with the fixed Thorsten voice before use; preserve original spelling if either is missing."
+    - "Apply approved replacements consistently in the spoken body only, matching whole names or terms and the correct context. Preserve the original spelling in source metadata, headings and the separate report."
+    - "Do not emit IPA or Piper raw phoneme blocks, language-switch markup or SSML in production Markdown until that feature has been separately approved and verified end to end."
+  approved_replacements: []
+  review_entry_fields: [source_spelling, context, language, proposed_spoken_form, pronunciation_evidence, listening_result, owner_approval]
+  scope: "Book-specific entries belong to the private preparation report; do not silently make them universal."
+
 verification:
-  required: [source_inventory, included_section_completeness, chapter_order_and_levels, text_fidelity, numerical_fidelity, metadata, cover_provenance, unresolved_cases]
-  report: "Separate report with included/excluded sections and reasons, normalization counts where available, ambiguities, and checks actually performed. Never assert acoustic verification without listening."
+  required: [source_inventory, included_section_completeness, chapter_order_and_levels, text_fidelity, numerical_fidelity, punctuation_and_paragraphs, metadata, cover_provenance, pronunciation_consistency, unresolved_cases]
+  checks:
+    - "Every source section is accounted for once; no omitted main text, reordered or duplicated content."
+    - "Every normalized number, date, time, unit, currency and fraction has the same value and precision as its source. Natural clock-hour wording may omit zero minutes if it still denotes the exact same time."
+    - "All heading levels, metadata and original-cover reference follow the restricted Markdown reader contract."
+    - "No markup, report content, guessed pronunciations, or unresolved changes are silently embedded in final spoken prose."
+    - "Run the synthetic rule cases as a separate text check, then use a short paired listening sample with the frozen settings; do not claim acoustic verification from text checks."
+  report_fields: [source_identity, rule_version, target_voice, included_sections, excluded_sections_with_reasons, change_counts_by_rule, pronunciation_review, unresolved_cases, checks_performed, readiness]
+  unresolved_entry_fields: [source_locator, rule_id, original_text, reason, proposed_action]
+  readiness: "Mark ready only when source checks are complete and required decisions are resolved. Report text verification separately from acoustic verification; if audio has not been heard, state not tested."

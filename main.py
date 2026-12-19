@@ -2,10 +2,11 @@
 import argparse
 import wave
 from pathlib import Path
+from synthesis_settings import DEFAULT_MODEL, synthesis_config
 
 def main():
     parser = argparse.ArgumentParser(description="Piper Thorsten audiobook converter")
-    parser.add_argument("--model", type=Path, default=Path("de_DE-thorsten-high.onnx"))
+    parser.add_argument("--model", type=Path, default=DEFAULT_MODEL)
     parser.add_argument("--cuda", action="store_true")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--inspect", type=Path, metavar="FILE")
@@ -44,12 +45,11 @@ def main():
         import onnxruntime as ort
         ort.preload_dlls()
     from piper_tts import PiperVoice
-    from synthesis_settings import synthesis_config
     voice = PiperVoice.load(str(args.model), use_cuda=args.cuda)
     if args.cuda and "CUDAExecutionProvider" not in voice.session.get_providers():
         raise RuntimeError("CUDA provider not active")
     with wave.open("hallo_welt.wav", "wb") as wav:
-        voice.synthesize_wav("Hallo Welt! Das ist ein Test.", wav, syn_config=synthesis_config())
+        voice.synthesize_wav("Hallo Welt! Das ist ein Test.", wav, syn_config=synthesis_config(args.model))
     print("hallo_welt.wav")
 
 if __name__ == "__main__":

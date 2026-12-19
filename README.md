@@ -7,14 +7,14 @@ Offline German Markdown-to-M4B audiobook converter using Piper Thorsten. Prototy
 ```powershell
 py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m piper_tts.download_voices de_DE-thorsten-high
+.\.venv\Scripts\python.exe -m piper_tts.download_voices de_DE-thorsten_emotional-medium
 .\.venv\Scripts\python.exe main.py
 ```
 
 Open `hallo_welt.wav`. After setup, synthesis is offline.
-Optional CUDA: install a compatible onnxruntime-gpu and its CUDA/cuDNN prerequisites, then run main.py --cuda. CPU and CUDA Hello World were tested with Piper 1.3.0; retest required for pinned Piper 1.9.2.
+Optional CUDA: install a compatible onnxruntime-gpu and its CUDA/cuDNN prerequisites, then run main.py --cuda. CUDA Hello World was retested with Piper 1.9.2 and Thorsten High; the new default voice still needs a listening test.
 
-Voice: https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/thorsten/high
+Default voice: [Thorsten Emotional Medium](https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/thorsten_emotional/medium), neutral (`speaker_id=4`). Other models keep their own default speaker; use `--model de_DE-thorsten-high.onnx` to compare with the previous voice. Both models use their own noise defaults.
 Engine: https://github.com/OHF-Voice/piper1-gpl
 
 Do not commit downloaded models, generated audio or copyrighted books.
@@ -35,7 +35,7 @@ Restricted format: UTF-8, YAML frontmatter with title, author, language and opti
 .\.venv\Scripts\python.exe main.py --synthesize Knabe_Vorwort.tts.md
 ```
 
-CUDA is the default for chapter synthesis; use --cpu for CPU. Optional --output selects a new output directory. Chapter headings are spoken once. WAV files and chapters.json are written to workspace/<input stem> by default. Existing output directories are rejected; resume is not implemented yet.
+CUDA is the default for chapter synthesis; use --cpu for CPU. Optional --output selects a new output directory. Chapter headings are spoken once. WAV files and chapters.json (including model filename and synthesis settings) are written to workspace/<input stem> by default. Existing output directories are rejected; resume is not implemented yet.
 
 ## M4B assembly
 

@@ -21,7 +21,7 @@ def synthesize_book(source, destination, model, cuda=True, voice=None):
         raise RuntimeError("CUDA provider not active")
     print("Providers:", providers, flush=True)
     destination.mkdir(parents=True)
-    config = synthesis_config()
+    config = synthesis_config(model)
     entries = []
     offset = 0
     sample_rate = None
@@ -54,7 +54,7 @@ def synthesize_book(source, destination, model, cuda=True, voice=None):
     elapsed = time.perf_counter() - started
     manifest = dict(metadata=book.metadata, sample_rate=sample_rate,
                     total_samples=offset, chapters=entries, providers=providers,
-                    synthesis_config=vars(config))
+                    model=Path(model).name, synthesis_config=vars(config))
     temporary = destination / "chapters.json.part"
     temporary.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     temporary.replace(destination / "chapters.json")

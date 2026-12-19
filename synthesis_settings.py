@@ -13,6 +13,6 @@ def synthesis_config():
         length_scale=1.0,
         noise_scale=0.5,
         noise_w_scale=0.333,
-        normalize_audio=True,
+        normalize_audio=False,
         sentence_silence=0.3,
     )

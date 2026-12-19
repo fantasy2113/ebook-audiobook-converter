@@ -32,7 +32,7 @@ class SynthesisTests(unittest.TestCase):
             output = root / "out"
             voice = FakeVoice()
             result = synthesize_book(source, output, cuda=False, voice=voice)
-            self.assertEqual(vars(voice.config), dict(speaker_id=4, volume=1.0, length_scale=1.0, noise_scale=0.5, noise_w_scale=0.333, normalize_audio=True, sentence_silence=0.3))
+            self.assertEqual(vars(voice.config), dict(speaker_id=4, volume=1.0, length_scale=1.0, noise_scale=0.5, noise_w_scale=0.333, normalize_audio=False, sentence_silence=0.3))
             self.assertEqual(result["synthesis_config"], vars(voice.config))
             self.assertEqual(result["model"], VOICE_MODEL.name)
             self.assertEqual(result["total_samples"], 200)

@@ -1,5 +1,6 @@
 import json
 import shutil
+import subprocess
 import tempfile
 import unittest
 import wave
@@ -23,5 +24,7 @@ class M4BTests(unittest.TestCase):
             output = root / "test.m4b"
             write_m4b(root, output)
             self.assertTrue(output.is_file())
+            probe = json.loads(subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries", "stream_tags=language", "-of", "json", str(output)], encoding="utf-8"))
+            self.assertEqual(probe["streams"][0]["tags"]["language"], "deu")
             with self.assertRaises(FileExistsError):
                 write_m4b(root, output)

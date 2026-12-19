@@ -26,6 +26,10 @@ def write_m4b(workspace, output, cover=None):
     metadata = manifest["metadata"]
     if not chapters or not isinstance(rate, int) or rate <= 0:
         raise ValueError("Invalid chapter manifest")
+    language = metadata["language"].replace("_", "-").split("-")[0].lower()
+    if language not in ("de", "deu", "ger"):
+        raise ValueError("Only German audio language is supported currently")
+    audio_language = "deu"
     lines = [";FFMETADATA1", "title=" + escape(metadata["title"]),
              "artist=" + escape(metadata["author"]), "album=" + escape(metadata["title"]),
              "language=" + escape(metadata["language"]), "genre=Audiobook"]
@@ -70,7 +74,8 @@ def write_m4b(workspace, output, cover=None):
         elif metadata.get("cover"):
             raise ValueError("Cover declared in metadata: supply --cover with the original image")
         cmd += ["-map", "0:a", "-map_metadata", "1", "-map_chapters", "1",
-                "-c:a", "aac", "-profile:a", "aac_low", "-b:a", "64k"]
+                "-c:a", "aac", "-profile:a", "aac_low", "-b:a", "64k",
+                "-metadata:s:a:0", "language=" + audio_language]
         if cover is not None:
             cmd += ["-map", "2:v:0", "-c:v", "copy", "-disposition:v:0", "attached_pic"]
         cmd += ["-movflags", "+faststart", "-f", "mp4", str(temporary)]
@@ -89,6 +94,8 @@ def write_m4b(workspace, output, cover=None):
         audio = [s for s in probe["streams"] if s["codec_type"] == "audio"]
         if len(audio) != 1 or audio[0]["codec_name"] != "aac" or int(audio[0]["sample_rate"]) != rate or audio[0]["channels"] != 1:
             raise ValueError("Unexpected output audio format")
+        if audio[0].get("tags", {}).get("language") != audio_language:
+            raise ValueError("Incorrect embedded audio language")
         if cover is not None and not any(s.get("disposition", {}).get("attached_pic") for s in probe["streams"]):
             raise ValueError("Missing embedded cover")
         if output.exists():

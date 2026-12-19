@@ -5,7 +5,7 @@ from piper_tts import SynthesisConfig
 def synthesis_config():
     return SynthesisConfig(
         volume=1.0,
-        length_scale=1.0,
+        length_scale=0.9,
         noise_scale=None,
         noise_w_scale=None,
         normalize_audio=True,

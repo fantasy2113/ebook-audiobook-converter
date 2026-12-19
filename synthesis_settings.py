@@ -10,7 +10,7 @@ def synthesis_config():
     return SynthesisConfig(
         speaker_id=4,
         volume=1.0,
-        length_scale=1.111111,
+        length_scale=1.0,
         noise_scale=0.5,
         noise_w_scale=0.333,
         normalize_audio=True,

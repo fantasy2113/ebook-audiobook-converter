@@ -1,0 +1,57 @@
+version: "0.1.0"
+purpose: "Instructions for an external AI preparing German nonfiction EPUBs for Piper; not runtime configuration."
+target: "Piper 1.9.2 / de_DE-thorsten-high"
+workflow:
+  - Extract source text, metadata, reading order and original cover from the EPUB.
+  - Classify sections and establish a complete source inventory before editing.
+  - Preserve included heading hierarchy and paragraph boundaries.
+  - Apply specific contextual rules before general number rules.
+  - Compare every prepared section against its source and report omissions and ambiguities.
+  - Deliver UTF-8 TTS Markdown and a separate preparation report; never modify the original.
+content:
+  include: [preface, introduction, main_text, conclusion]
+  exclude: [table_of_contents, footnotes, endnotes, citation_markers, bibliography, index, imprint, advertisements]
+  ambiguous: "Do not silently discard tables, captions, appendices, acknowledgments or substantive parenthetical text; report and request a decision."
+fidelity:
+  preserve: [meaning, facts, numerical_values, order, paragraphs, chapter_hierarchy]
+  prohibit: [summarization, paraphrasing, translation, invented_content, silent_omissions]
+  uncertainty: "Preserve uncertain text and flag it separately; do not claim a complete verified conversion if unresolved."
+output:
+  suffix: ".tts.md"
+  frontmatter:
+    required: [title, author, language]
+    optional: [cover]
+    instruction: "Use nonempty YAML strings; preserve original metadata. Cover, if supplied, is a relative filename of the extracted original image only. Report absent cover."
+  headings: "ATX levels 1–6, first level 1, no skipped levels; retain empty parents. Preserve labels except approved speech normalization. Headings are spoken and used as M4B titles by current converter."
+  body: "Plain prose, no Markdown links, lists, HTML, SSML or editorial comments. Preserve paragraph breaks; flag content that cannot be represented faithfully."
+normalization:
+  rules:
+    - id: QUOTE_001
+      instruction: "Remove U+00BB and U+00AB from spoken text and headings; retain enclosed words and punctuation. Do not remove apostrophes."
+    - id: WRAP_001
+      instruction: "Repair only demonstrable layout-induced line breaks and word hyphenation; preserve meaningful hyphens and paragraphs."
+    - id: DATE_001
+      instruction: "Expand dates and ordinal day numbers with correct grammatical case; never infer missing year."
+    - id: YEAR_001
+      instruction: "Recognize years by context; use conventional German year reading, not ordinary cardinal reading. Expand both endpoints of year ranges."
+    - id: TIME_001
+      instruction: "Expand clock times unambiguously; preserve exact time and distinguish durations."
+    - id: MONEY_001
+      instruction: "Expand currency amounts preserving value and currency; do not convert currencies."
+    - id: UNIT_001
+      instruction: "Expand recognized measurement units with correct case, gender and number; preserve magnitude and precision."
+    - id: ORD_001
+      instruction: "Expand ordinal and Roman numerals by context and grammatical case; distinguish chapter numbers, monarchs and identifiers."
+    - id: ABBR_001
+      instruction: "Expand unambiguous abbreviations in context; distinguish spoken acronyms from letter sequences. Preserve sentence-ending punctuation."
+    - id: FRACTION_001
+      instruction: "Distinguish fractions, division, dates and identifiers before expanding slashes."
+    - id: NUM_001
+      instruction: "Expand remaining numbers according to meaning; preserve signs, decimal digits including trailing zeros, and ranges. Do not treat identifiers as quantities."
+    - id: NAME_001
+      instruction: "Preserve names, foreign words and diacritics unless a specific verified pronunciation rule exists. Flag uncertain pronunciation."
+    - id: SYMBOL_001
+      instruction: "Expand meaningful symbols in context; do not blindly remove or transliterate Unicode. Preserve sentence boundaries."
+verification:
+  required: [source_inventory, included_section_completeness, chapter_order_and_levels, text_fidelity, numerical_fidelity, metadata, cover_provenance, unresolved_cases]
+  report: "Separate report with included/excluded sections and reasons, normalization counts where available, ambiguities, and checks actually performed. Never assert acoustic verification without listening."

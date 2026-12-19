@@ -1,0 +1,168 @@
+{
+  "version": "0.1.0",
+  "status": "proposed exact text expectations; not executed or acoustically accepted",
+  "cases": [
+    {
+      "id": "T001",
+      "rule": "YEAR_001",
+      "input": "Im Sommer 1838",
+      "expected": "Im Sommer achtzehnhundertachtunddreißig"
+    },
+    {
+      "id": "T002",
+      "rule": "NUM_001",
+      "input": "1838 Einwohner",
+      "expected": "eintausendachthundertachtunddreißig Einwohner"
+    },
+    {
+      "id": "T003",
+      "rule": "YEAR_001",
+      "input": "1838–1840",
+      "expected": "achtzehnhundertachtunddreißig bis achtzehnhundertvierzig"
+    },
+    {
+      "id": "T004",
+      "rule": "DATE_001",
+      "input": "Am 15. Mai",
+      "expected": "Am fünfzehnten Mai"
+    },
+    {
+      "id": "T005",
+      "rule": "DATE_001",
+      "input": "Der 15. Mai",
+      "expected": "Der fünfzehnte Mai"
+    },
+    {
+      "id": "T006",
+      "rule": "ABBR_001",
+      "input": "Dr. Müller",
+      "expected": "Doktor Müller"
+    },
+    {
+      "id": "T007",
+      "rule": "ABBR_001",
+      "input": "Seit 2 Std.",
+      "expected": "Seit zwei Stunden."
+    },
+    {
+      "id": "T008",
+      "rule": "UNIT_001",
+      "input": "3,5 km",
+      "expected": "drei Komma fünf Kilometer"
+    },
+    {
+      "id": "T009",
+      "rule": "UNIT_001",
+      "input": "Mit 1 kg",
+      "expected": "Mit einem Kilogramm"
+    },
+    {
+      "id": "T010",
+      "rule": "UNIT_001",
+      "input": "1 Stunde",
+      "expected": "eine Stunde"
+    },
+    {
+      "id": "T011",
+      "rule": "UNIT_001",
+      "input": "25 °C",
+      "expected": "fünfundzwanzig Grad Celsius"
+    },
+    {
+      "id": "T012",
+      "rule": "UNIT_001",
+      "input": "3,50 mm",
+      "expected": "drei Komma fünf null Millimeter"
+    },
+    {
+      "id": "T013",
+      "rule": "TIME_001",
+      "input": "13:15 Uhr",
+      "expected": "dreizehn Uhr fünfzehn"
+    },
+    {
+      "id": "T014",
+      "rule": "MONEY_001",
+      "input": "250 €",
+      "expected": "zweihundertfünfzig Euro"
+    },
+    {
+      "id": "T015",
+      "rule": "MONEY_001",
+      "input": "3,50 €",
+      "expected": "drei Euro fünfzig"
+    },
+    {
+      "id": "T016",
+      "rule": "SYMBOL_001",
+      "input": "12 %",
+      "expected": "zwölf Prozent"
+    },
+    {
+      "id": "T017",
+      "rule": "FRACTION_001",
+      "input": "8/10 der Strecke",
+      "expected": "acht Zehntel der Strecke"
+    },
+    {
+      "id": "T018",
+      "rule": "FRACTION_001",
+      "input": "Berechne 8 / 10.",
+      "expected": "Berechne acht geteilt durch zehn."
+    },
+    {
+      "id": "T019",
+      "rule": "ORD_001",
+      "input": "Kapitel IV",
+      "expected": "Kapitel vier"
+    },
+    {
+      "id": "T020",
+      "rule": "ORD_001",
+      "input": "Ludwig XIV.",
+      "expected": "Ludwig der Vierzehnte"
+    },
+    {
+      "id": "T021",
+      "rule": "QUOTE_001",
+      "input": "»Guten Morgen!«",
+      "expected": "Guten Morgen!"
+    },
+    {
+      "id": "T022",
+      "rule": "NAME_001",
+      "input": "Jan Petersen",
+      "expected": "Jan Petersen"
+    },
+    {
+      "id": "T023",
+      "rule": "NAME_001",
+      "input": "René",
+      "expected": "René"
+    },
+    {
+      "id": "T024",
+      "rule": "ABBR_001",
+      "input": "NATO",
+      "expected": "NATO"
+    },
+    {
+      "id": "T025",
+      "rule": "NUM_001",
+      "input": "1.234,56",
+      "expected": "eintausendzweihundertvierunddreißig Komma fünf sechs"
+    },
+    {
+      "id": "T026",
+      "rule": "SYMBOL_001",
+      "input": "10 − 5",
+      "expected": "zehn minus fünf"
+    },
+    {
+      "id": "T027",
+      "rule": "WRAP_001",
+      "input": "Nord-\npol",
+      "expected": "Nordpol"
+    }
+  ]
+}

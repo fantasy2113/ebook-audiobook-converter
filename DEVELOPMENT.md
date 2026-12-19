@@ -3,6 +3,7 @@
 ## Current continuation checkpoint
 
 - Repository: fantasy2113/ebook-audiobook-converter; working branch dev. Implementation and last owner-tested revision: 8ffb86b0ca15badcbf8a80ef40a20f12dc27db12. Derive live HEAD from Git; this documentation-only batch does not change runtime code. Local owner working tree not inspected.
+- Owner priority: epub2tts_md.yaml is the central quality-defining component of the project; external AI preparation remains separate from the offline Python runtime.
 - Goal: reliable offline German nonfiction audiobook conversion from externally prepared Markdown to one M4B with embedded chapters, original ebook cover and metadata, followed by independent Verify. See [scope](#scope-and-decisions).
 - Implemented: Markdown inspection, serial chapter WAV synthesis with persistent Piper model (CUDA default, CPU option), sample timeline, FFmpeg M4B writer with pre-publication FFprobe checks, German audio stream language deu. No integrated pipeline, resume or independent Verify yet. AI rules file epub2tts_md.yaml not yet present.
 - Full-book evidence: Erebus no-cover, 96228 words, 21 chapters, 32313.90 s audio, 1827.69 s synthesis, 17.68x, 289.53 MB M4B, FFprobe contiguous chapter timeline at 22050 Hz through sample 712521472. Owner confirms Voice playback/navigation; screenshot shows 21 chapters and correct visible Unicode titles. Encoding time not measured.
@@ -90,3 +91,7 @@ References identified for the next normalization batch (not a completed compatib
 
 Proposal: Derive Piper-specific external AI normalization in epub2tts_md.yaml; synthetic regression cases tests/tts_cases.yaml; cover years, ordinals, Roman numerals, abbreviations, units, dates, foreign names, punctuation and pauses. SSML reference only, not assumed supported. Check installed Piper 1.3.0 compatibility and A/B listening.
 Owner-reported guillemet noise and year pronunciation motivate this work; no causal test yet. No YAML or runtime changes authorized in this documentation batch. Independent cold-start remains outstanding; no fresh reader available.
+
+## Owner priority: TTS preparation rules (2026-12-19)
+
+Owner explicitly identifies epub2tts_md.yaml as the heart of the application. Treat the versioned external AI rule set as a first-class project component, not incidental configuration. Proposed systematic rule categories and regression cases remain to be designed and tested. Preserve fidelity, chapter structure and original ebook cover policy; Python remains a simple offline converter without AI integration. No YAML implementation authorized or performed in this batch. Independent cold-start validation remains outstanding; no independent reader available.

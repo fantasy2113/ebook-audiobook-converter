@@ -8,7 +8,7 @@
 - Full-book evidence: Erebus no-cover, 96228 words, 21 chapters, 32313.90 s audio, 1827.69 s synthesis, 17.68x, 289.53 MB M4B, FFprobe contiguous chapter timeline at 22050 Hz through sample 712521472. Owner confirms Voice playback/navigation; screenshot shows 21 chapters and correct visible Unicode titles. Encoding time not measured.
 - Evidence: owner ran five unit tests successfully (0.151 s) and created playable two-chapter M4B, 1481.22 s, 13.34 MB; FFprobe reported deu. Reference GPU RTX 3050 6 GB; real text synthesis 21.19x, synthetic CUDA median 29.47x. No packaged build or release; no full product acceptance. See [evidence](#reconstructed-history-and-evidence).
 - Acceptance gaps: original ebook cover practical test and identity verification, Voice Android title/author metadata import (chapter navigation confirmed), independent Verify, resume, end-to-end performance and long-book stability, text fidelity/listening. No claim that technical checks prove speech fidelity.
-- Next concrete action: prepare external AI normalization rules epub2tts_md.yaml and short A/B speech tests when authorized; remove guillemets and spell out years contextually. Voice chapter navigation owner-confirmed; cover, title/author import and independent Verify still pending.
+- Next concrete action: when authorized, derive external AI normalization rules epub2tts_md.yaml from Piper/eSpeak NG documentation and contextual speech conventions; add small synthetic A/B cases. Check installed Piper 1.3.0 compatibility. Cover and independent Verify remain pending. See TTS documentation research below.
 - Pending external operations: none initiated or known running. No merge/release/build-dispatch approval; no outstanding one-time approval. No CI workflow in inspected dev tree; Actions API listing unavailable, so remote event policy not independently confirmed. Enforce log-only exclusion before adding CI.
 - Manifest v1.7 reactivated by owner on 2026-12-19. Historical pause ended. Independent cold-start test not run (no fresh reader available); self-review only. See [adoption](#manifest-reactivation).
 
@@ -77,3 +77,16 @@ Owner console confirms inspection (21 headings, 96228 words), CUDA synthesis of 
 ## Voice acceptance and speech defects (2026-12-19)
 
 Owner confirms full-book M4B works in Voice. Screenshot shows chapter 5 of 21 selected, visible chapter titles with correct German umlauts and matching start times. Chapter navigation accepted by owner; title/author import not separately evidenced. Console mojibake does not appear in visible player titles. Owner reports disturbing noise in a quoted sentence and year 1838 read as an ordinary number. Requirements for external AI preparation: remove U+00BB/U+00AB, preserve sentence punctuation and meaning; spell out years contextually (1838: achtzehnhundertachtunddreißig). Noise cause not established; short A/B test pending. No runtime or YAML changes in this batch. Cover and independent Verify pending. No private screenshot or book text committed.
+
+## TTS documentation research (2026-12-19)
+
+References identified for the next normalization batch (not a completed compatibility audit):
+- https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/API_PYTHON.md
+- https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/CLI.md
+- https://github.com/espeak-ng/espeak-ng/blob/master/docs/dictionary.md
+- https://github.com/espeak-ng/espeak-ng/blob/master/dictsource/de_rules
+- https://github.com/espeak-ng/espeak-ng/blob/master/dictsource/de_list
+- https://www.w3.org/TR/speech-synthesis11/
+
+Proposal: Derive Piper-specific external AI normalization in epub2tts_md.yaml; synthetic regression cases tests/tts_cases.yaml; cover years, ordinals, Roman numerals, abbreviations, units, dates, foreign names, punctuation and pauses. SSML reference only, not assumed supported. Check installed Piper 1.3.0 compatibility and A/B listening.
+Owner-reported guillemet noise and year pronunciation motivate this work; no causal test yet. No YAML or runtime changes authorized in this documentation batch. Independent cold-start remains outstanding; no fresh reader available.

@@ -13,7 +13,7 @@ def synthesize_book(source, destination, model, cuda=True, voice=None):
         if cuda:
             import onnxruntime as ort
             ort.preload_dlls()
-        from piper import PiperVoice
+        from piper_tts import PiperVoice
         voice = PiperVoice.load(str(model), use_cuda=cuda)
     providers = voice.session.get_providers()
     if cuda and "CUDAExecutionProvider" not in providers:

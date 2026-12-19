@@ -2,14 +2,14 @@
 
 ## Current continuation checkpoint
 
-- Repository: fantasy2113/ebook-audiobook-converter; working branch dev. Implementation and last owner-tested revision: 8ffb86b0ca15badcbf8a80ef40a20f12dc27db12. Derive live HEAD from Git; this documentation-only batch does not change runtime code. Local owner working tree not inspected.
+- Repository: fantasy2113/ebook-audiobook-converter; working branch dev. Last owner-tested runtime revision: 8ffb86b0ca15badcbf8a80ef40a20f12dc27db12. Derive live HEAD from Git; Piper 1.9.2 migration implemented in current batch, runtime verification pending. Local owner working tree not inspected.
 - Owner priority: epub2tts_md.yaml is the central quality-defining component of the project; external AI preparation remains separate from the offline Python runtime.
 - Goal: reliable offline German nonfiction audiobook conversion from externally prepared Markdown to one M4B with embedded chapters, original ebook cover and metadata, followed by independent Verify. See [scope](#scope-and-decisions).
 - Implemented: Markdown inspection, serial chapter WAV synthesis with persistent Piper model (CUDA default, CPU option), sample timeline, FFmpeg M4B writer with pre-publication FFprobe checks, German audio stream language deu. No integrated pipeline, resume or independent Verify yet. AI rules file epub2tts_md.yaml not yet present.
 - Full-book evidence: Erebus no-cover, 96228 words, 21 chapters, 32313.90 s audio, 1827.69 s synthesis, 17.68x, 289.53 MB M4B, FFprobe contiguous chapter timeline at 22050 Hz through sample 712521472. Owner confirms Voice playback/navigation; screenshot shows 21 chapters and correct visible Unicode titles. Encoding time not measured.
 - Evidence: owner ran five unit tests successfully (0.151 s) and created playable two-chapter M4B, 1481.22 s, 13.34 MB; FFprobe reported deu. Reference GPU RTX 3050 6 GB; real text synthesis 21.19x, synthetic CUDA median 29.47x. No packaged build or release; no full product acceptance. See [evidence](#reconstructed-history-and-evidence).
 - Acceptance gaps: original ebook cover practical test and identity verification, Voice Android title/author metadata import (chapter navigation confirmed), independent Verify, resume, end-to-end performance and long-book stability, text fidelity/listening. No claim that technical checks prove speech fidelity.
-- Next concrete action: when authorized, derive external AI normalization rules epub2tts_md.yaml from Piper/eSpeak NG documentation and contextual speech conventions; add small synthetic A/B cases. Check installed Piper 1.3.0 compatibility. Cover and independent Verify remain pending. See TTS documentation research below.
+- Next concrete action: owner installs Piper 1.9.2, checks CPU/CUDA smoke tests and unit tests, then compares native sentence pauses before selecting a default. YAML preparation remains next major quality task.
 - Pending external operations: none initiated or known running. No merge/release/build-dispatch approval; no outstanding one-time approval. No CI workflow in inspected dev tree; Actions API listing unavailable, so remote event policy not independently confirmed. Enforce log-only exclusion before adding CI.
 - Manifest v1.7 reactivated by owner on 2026-12-19. Historical pause ended. Independent cold-start test not run (no fresh reader available); self-review only. See [adoption](#manifest-reactivation).
 
@@ -95,3 +95,7 @@ Owner-reported guillemet noise and year pronunciation motivate this work; no cau
 ## Owner priority: TTS preparation rules (2026-12-19)
 
 Owner explicitly identifies epub2tts_md.yaml as the heart of the application. Treat the versioned external AI rule set as a first-class project component, not incidental configuration. Proposed systematic rule categories and regression cases remain to be designed and tested. Preserve fidelity, chapter structure and original ebook cover policy; Python remains a simple offline converter without AI integration. No YAML implementation authorized or performed in this batch. Independent cold-start validation remains outstanding; no independent reader available.
+
+## Piper upgrade (2026-12-19)
+
+Owner authorized upgrading Piper. Latest stable upstream release v1.9.2 (2026-12-15) provides Windows amd64 cp39-abi3 wheel, native sentence_silence and CUDA arena shrinkage per utterance. Tagged config source confirms sentence_silence default 0.0. Pin 1.9.2, migrate imports and download command to piper_tts; retain model and existing synthesis defaults for isolated upgrade baseline. No explicit pause setting yet; select after listening tests. Static source/readback only; Windows install, dependency compatibility, CPU/CUDA, unit tests and performance not verified. No release or merge. Independent cold-start still outstanding.

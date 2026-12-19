@@ -43,7 +43,7 @@ def main():
     if args.cuda:
         import onnxruntime as ort
         ort.preload_dlls()
-    from piper import PiperVoice
+    from piper_tts import PiperVoice
     voice = PiperVoice.load(str(args.model), use_cuda=args.cuda)
     if args.cuda and "CUDAExecutionProvider" not in voice.session.get_providers():
         raise RuntimeError("CUDA provider not active")

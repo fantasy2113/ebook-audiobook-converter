@@ -7,12 +7,12 @@ Offline German Markdown-to-M4B audiobook converter using Piper Thorsten. Prototy
 ```powershell
 py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m piper.download_voices de_DE-thorsten-high
+.\.venv\Scripts\python.exe -m piper_tts.download_voices de_DE-thorsten-high
 .\.venv\Scripts\python.exe main.py
 ```
 
 Open `hallo_welt.wav`. After setup, synthesis is offline.
-Optional CUDA: install a compatible onnxruntime-gpu and its CUDA/cuDNN prerequisites, then run main.py --cuda. CPU and CUDA Hello World were tested on the reference Windows machine.
+Optional CUDA: install a compatible onnxruntime-gpu and its CUDA/cuDNN prerequisites, then run main.py --cuda. CPU and CUDA Hello World were tested with Piper 1.3.0; retest required for pinned Piper 1.9.2.
 
 Voice: https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE/thorsten/high
 Engine: https://github.com/OHF-Voice/piper1-gpl
@@ -45,4 +45,4 @@ Install FFmpeg and FFprobe on PATH. No additional Python dependencies.
 .\.venv\Scripts\python.exe main.py --m4b workspace/Knabe_Vorwort.tts
 ```
 
-Default output: output/Knabe_Vorwort.m4b. Optional --output FILE.m4b and --cover ORIGINAL.jpg (JPEG or PNG). AAC-LC mono 64 kbit/s, native sample rate. All chapter titles and sample-derived timestamps are embedded and checked using FFprobe before publication. MP4 chapter timestamps may be rounded to milliseconds. Existing output is rejected. Temporary raw PCM requires disk space approximately equal to the combined WAV data. German audio stream language is set to deu. Full independent Verify and Voice acceptance remain pending.
+Default output: output/Knabe_Vorwort.m4b. Optional --output FILE.m4b and --cover ORIGINAL.jpg (JPEG or PNG). AAC-LC mono 64 kbit/s, native sample rate. All chapter titles and sample-derived timestamps are embedded and checked using FFprobe before publication. MP4 chapter timestamps may be rounded to milliseconds. Existing output is rejected. Temporary raw PCM requires disk space approximately equal to the combined WAV data. German audio stream language is set to deu. Full independent Verify, cover and Voice metadata acceptance remain pending; chapter navigation was accepted with Piper 1.3.0.
